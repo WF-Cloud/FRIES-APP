@@ -34,6 +34,7 @@ import com.example.fries.ui.theme.BLACK
 import com.example.fries.ui.theme.FRIESTheme
 import com.example.fries.ui.theme.FriesYellow
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
 
@@ -66,8 +67,6 @@ fun AppNavigation() {
         composable("loading"){
             LoadingScreen(navController)
         }
-
-
 
         composable("home") {
             HomeScreen()
@@ -130,12 +129,12 @@ fun HomeScreen() {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 44.dp)
+                .fillMaxWidth(0.75f)
                 .background(
                     color = FriesYellow,
                     shape = RoundedCornerShape(30.dp)
                 )
-                .padding(horizontal = 24.dp, vertical = 14.dp)
-                .width(250.dp),
+                .padding(horizontal = 2.dp, vertical = 14.dp),
 
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
@@ -144,16 +143,19 @@ fun HomeScreen() {
             IconButton(onClick = { }) {
 
                 Icon(
-                    imageVector = Icons.Default.Home,
-                    contentDescription = "Home"
+                    painter = painterResource(id = R.drawable.bookmark),
+                    contentDescription = "Scan",
+                    modifier = Modifier.size(35.dp)
+
                 )
             }
 
             IconButton(onClick = { }) {
 
                 Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Search"
+                    painter = painterResource(id = R.drawable.scan),
+                    contentDescription = "Scan",
+                    modifier = Modifier.size(40.dp)
                 )
             }
 
@@ -161,7 +163,8 @@ fun HomeScreen() {
 
                 Icon(
                     imageVector = Icons.Default.Person,
-                    contentDescription = "Profile"
+                    contentDescription = "Profile",
+                    modifier = Modifier.size(40.dp)
                 )
             }
         }
