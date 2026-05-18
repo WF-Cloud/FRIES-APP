@@ -1,0 +1,178 @@
+package com.example.fries
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.fries.ui.theme.BLACK
+import com.example.fries.ui.theme.FRIESTheme
+import com.example.fries.ui.theme.FriesYellow
+import androidx.compose.runtime.*
+import androidx.navigation.NavController
+import kotlinx.coroutines.delay
+
+
+class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        enableEdgeToEdge()
+
+        setContent {
+            FRIESTheme {
+                AppNavigation()
+            }
+        }
+    }
+}
+
+@Composable
+fun AppNavigation() {
+
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = "loading"
+    ) {
+
+        composable("loading"){
+            LoadingScreen(navController)
+        }
+
+
+
+        composable("home") {
+            HomeScreen()
+        }
+    }
+}
+
+
+@Composable
+fun LoadingScreen(navController: NavController) {
+    LaunchedEffect(Unit) {
+        delay(1500)
+
+        navController.navigate("home") {
+            popUpTo("loading") {inclusive = true}
+        }
+
+    }
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+        )
+    {
+        Column(
+
+        ) {
+
+            Text (
+                text = "Welcome to Fries!",
+                fontSize = 35.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text (
+                text = "Starting App...",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+        }
+
+    }
+}
+
+@Composable
+fun HomeScreen() {
+
+    Box(
+        modifier = Modifier.fillMaxSize()
+    ) {
+
+        Text(
+            text = "Main Page",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.align(Alignment.Center)
+        )
+
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 44.dp)
+                .background(
+                    color = FriesYellow,
+                    shape = RoundedCornerShape(30.dp)
+                )
+                .padding(horizontal = 24.dp, vertical = 14.dp)
+                .width(250.dp),
+
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            IconButton(onClick = { }) {
+
+                Icon(
+                    imageVector = Icons.Default.Home,
+                    contentDescription = "Home"
+                )
+            }
+
+            IconButton(onClick = { }) {
+
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Search"
+                )
+            }
+
+            IconButton(onClick = { }) {
+
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = "Profile"
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun PreviewApp() {
+
+    FRIESTheme {
+        AppNavigation()
+    }
+}
