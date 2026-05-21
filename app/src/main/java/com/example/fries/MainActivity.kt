@@ -37,7 +37,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
-
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import coil.compose.AsyncImage
+import java.io.File
+import android.Manifest
 
 class MainActivity : ComponentActivity() {
 
@@ -69,7 +77,11 @@ fun AppNavigation() {
         }
 
         composable("home") {
-            HomeScreen()
+            HomeScreen(navController)
+        }
+
+        composable("camera") {
+            CameraScreen(navController)
         }
     }
 }
@@ -113,7 +125,7 @@ fun LoadingScreen(navController: NavController) {
 }
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(navController: NavController) {
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -144,13 +156,13 @@ fun HomeScreen() {
 
                 Icon(
                     painter = painterResource(id = R.drawable.bookmark),
-                    contentDescription = "Scan",
+                    contentDescription = "Bookmarks",
                     modifier = Modifier.size(35.dp)
 
                 )
             }
 
-            IconButton(onClick = { }) {
+            IconButton(onClick = { navController.navigate("camera")}) {
 
                 Icon(
                     painter = painterResource(id = R.drawable.scan),
@@ -171,11 +183,79 @@ fun HomeScreen() {
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun PreviewApp() {
+fun CameraScreen(navController: NavController) {
 
-    FRIESTheme {
-        AppNavigation()
+    val context = LocalContext.current
+
+    var imageUri by remember {
+        mutableStateOf<Uri?>(null)
+    }
+
+    val photoFile = remember {
+        File.createTempFile(
+            "captured_",
+            ".jpg",
+            File(context.cacheDir, "images").apply {
+                mkdirs()
+            }
+        )
+    }
+
+    val photoUri = FileProvider.getUriForFile(
+        context,
+        "${context.packageName}.fileprovider",
+        photoFile
+    )
+
+    val cameraLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.TakePicture()
+        ) { success ->
+
+            if (success) {
+                imageUri = photoUri
+            }
+        }
+
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            if (granted) {
+                cameraLauncher.launch(photoUri)
+            }
+        }
+
+    LaunchedEffect(Unit) {
+        permissionLauncher.launch(Manifest.permission.CAMERA)
+    }
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+
+        if (imageUri != null) {
+
+            AsyncImage(
+                model = imageUri,
+                contentDescription = "Captured Image",
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+
+        Button(
+            onClick = {
+                navController.popBackStack()
+            },
+
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp)
+        ) {
+
+            Text("Back")
+        }
     }
 }
